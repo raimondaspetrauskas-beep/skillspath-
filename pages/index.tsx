@@ -142,7 +142,7 @@ export default function SkillsPath() {
   const [filterScholarships, setFilterScholarships] = useState(false);
   const [filterSubsidy, setFilterSubsidy] = useState(false);
   const [digestEmail, setDigestEmail] = useState("");
-  const [digestEnabled, setDigestEnabled] = useState(true);
+  const [digestd, setDigestd] = useState(true);
 
   // New: subscription UI state
   const [subLoading, setSubLoading] = useState(false);
@@ -189,7 +189,7 @@ export default function SkillsPath() {
 
   // New: subscribe handler
   const subscribe = async () => {
-    if (!digestEnabled || !digestEmail.includes("@") || subLoading) return;
+    if (!digestEmail.includes("@") || subLoading) return;
     setSubLoading(true);
     setDigestStatus("");
     try {
@@ -244,7 +244,7 @@ export default function SkillsPath() {
   return (
     <div className="w-full min-h-screen bg-gradient-to-b from-slate-50 to-white text-slate-900 p-4 md:p-8">
       <div className="max-w-6xl mx-auto grid gap-6">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-start">
           <motion.h1 layout className="text-2xl md:text-4xl font-bold tracking-tight">
             SkillsPath <span className="text-slate-500 text-lg md:text-2xl">— find your next step</span>
           </motion.h1>
@@ -283,11 +283,11 @@ export default function SkillsPath() {
 
         <Card className="rounded-2xl shadow-sm">
           <CardContent className="p-4 md:p-6 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-start">
               <div className="flex items-center gap-2 text-sm text-slate-600"><Globe className="w-4 h-4" /> International / Immigrant mode</div>
               <div className="flex items-center gap-2">
-                <Label htmlFor="intl" className="text-xs text-slate-600">Enable</Label>
-                <Switch id="intl" checked={intlMode} onCheckedChange={(c) => { const v = !!c; setIntlMode(v); try { track(v ? "Intl Enabled" : "Intl Disabled"); } catch {} }} />
+                <Label htmlFor="intl" className="text-xs text-slate-600"></Label>
+                <Switch id="intl" checked={intlMode} onCheckedChange={(c) => { const v = !!c; setIntlMode(v); try { track(v ? "Intl d" : "Intl Disabled"); } catch {} }} />
               </div>
             </div>
             {intlMode && (
@@ -462,15 +462,15 @@ export default function SkillsPath() {
         </Tabs>
 
         <Card className="rounded-2xl shadow-sm">
-          <CardContent className="p-4 md:p-6 space-y-3">
-            <div className="flex items-center justify-between">
+          <CardContent className="p-4 md:p-6 space-y-2">
+            <div className="flex items-center justify-start">
               <div className="flex items-center gap-2 text-sm text-slate-600"><Sparkles className="w-4 h-4" /> Emerging roles in {region}</div>
               <Pill>Focus: new & hybrid jobs</Pill>
             </div>
             <div className="grid md:grid-cols-4 gap-4">
               {EMERGING_ROLES.map((r) => (
                 <div key={r.id} className="p-4 rounded-2xl border bg-white/60 shadow-sm space-y-2">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-start">
                     <div className="font-medium">{r.title}</div>
                     <span className="text-[10px] px-2 py-0.5 rounded-full border bg-white">{r.trend}</span>
                   </div>
@@ -485,8 +485,8 @@ export default function SkillsPath() {
         </Card>
 
         <Card className="rounded-2xl shadow-sm">
-          <CardContent className="p-4 md:p-6 space-y-3">
-            <div className="flex items-center justify-between">
+          <CardContent className="p-4 md:p-6 space-y-2">
+            <div className="flex items-center justify-start">
               <div className="flex items-center gap-2 text-sm text-slate-600"><Mail className="w-4 h-4" /> Weekly Emerging Roles digest</div></div>
             <div className="grid md:grid-cols-2 gap-3">
               <div className="flex items-center gap-2">
@@ -511,7 +511,7 @@ export default function SkillsPath() {
 
         <Card className="rounded-2xl shadow-sm">
           <CardContent className="p-4 md:p-6 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-start">
               <div className="flex items-center gap-2 text-sm text-slate-600"><Scale className="w-4 h-4" /> Path Compare</div>
               <div className="flex items-center gap-2">
                 <Badge className="rounded-2xl">Plus</Badge>
@@ -521,7 +521,7 @@ export default function SkillsPath() {
             <div className="grid md:grid-cols-3 gap-4">
               {PATHS.map((p) => (
                 <div key={p.id} className="p-4 rounded-2xl border bg-white/60 shadow-sm space-y-2">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-start">
                     <div className="font-medium">{p.title}</div>
                     <Checkbox checked={selectedPathIds.includes(p.id)} onCheckedChange={() => togglePath(p.id)} />
                   </div>
@@ -574,7 +574,7 @@ export default function SkillsPath() {
             <div className="grid md:grid-cols-2 gap-4">
               {MICRO_TASKS.map((t) => (
                 <div key={t.id} className="p-4 rounded-2xl border bg-white/60 shadow-sm space-y-2">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-start">
                     <div><div className="font-medium">{t.title}</div><div className="text-xs text-slate-600">{t.family} • {t.estMin} min</div></div>
                     <Button size="sm" className="rounded-2xl" onClick={() => { setTaskModal({ open: !taskModal.open || taskModal.taskId !== t.id, taskId: t.id }); try { track("Start Micro Task", { id: t.id }); } catch {} }}>
                       {taskModal.open && taskModal.taskId === t.id ? "Hide" : "Start"}
@@ -607,7 +607,7 @@ export default function SkillsPath() {
 
         <Card className="rounded-2xl shadow-sm">
           <CardContent className="p-4 md:p-6 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-start">
               <div className="flex items-center gap-2 text-sm text-slate-600"><School className="w-4 h-4" /> Vetted re‑education providers</div>
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-2">
@@ -624,7 +624,7 @@ export default function SkillsPath() {
             <div className="grid md:grid-cols-3 gap-4">
               {visibleProviders.map((p) => (
                 <div key={p.id} className="p-4 rounded-2xl border bg-white/60 shadow-sm space-y-2">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-start">
                     <div className="font-medium">{p.name}</div>
                     <span className="text-[10px] px-2 py-0.5 rounded-full border">{p.region}</span>
                   </div>
