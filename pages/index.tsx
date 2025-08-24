@@ -142,7 +142,7 @@ export default function SkillsPath() {
   const [filterScholarships, setFilterScholarships] = useState(false);
   const [filterSubsidy, setFilterSubsidy] = useState(false);
   const [digestEmail, setDigestEmail] = useState("");
-  const [digestEnabled, setDigestEnabled] = useState(false);
+  const [digestEnabled, setDigestEnabled] = useState(true);
 
   // New: subscription UI state
   const [subLoading, setSubLoading] = useState(false);
@@ -487,16 +487,11 @@ export default function SkillsPath() {
         <Card className="rounded-2xl shadow-sm">
           <CardContent className="p-4 md:p-6 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm text-slate-600"><Mail className="w-4 h-4" /> Weekly Emerging Roles digest</div>
-              <div className="flex items-center gap-2">
-                <Label htmlFor="digest" className="text-xs text-slate-600">Enable</Label>
-                <Switch id="digest" checked={digestEnabled} onCheckedChange={(c) => { const v = !!c; setDigestEnabled(v); try { track(v ? "Digest Enabled" : "Digest Disabled"); } catch {} }} />
-              </div>
-            </div>
+              <div className="flex items-center gap-2 text-sm text-slate-600"><Mail className="w-4 h-4" /> Weekly Emerging Roles digest</div></div>
             <div className="grid md:grid-cols-2 gap-3">
               <div className="flex items-center gap-2">
                 <Input placeholder="your@email" value={digestEmail} onChange={(e) => setDigestEmail(e.target.value)} className="rounded-2xl" />
-                <Button className="rounded-2xl" onClick={subscribe} disabled={!digestEnabled || !digestEmail.includes("@") || subLoading}>
+                <Button className="rounded-2xl" onClick={subscribe} disabled={!digestEmail.includes("@") || subLoading}>
                   {subLoading ? "Subscribing…" : "Subscribe"}
                 </Button>
               </div>
