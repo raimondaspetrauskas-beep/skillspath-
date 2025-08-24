@@ -637,7 +637,7 @@ export default function SkillsPath() {
                   <div className="flex flex-wrap gap-2">
                     {p.financing.map((f: string) => (<span key={f} className="text-[10px] px-2 py-0.5 rounded-full border">{f}</span>))}
                   </div>
-                  <div className="pt-1"><Button variant="outline" size="sm" className="rounded-2xl w-full"><ExternalLink className="w-4 h-4 mr-1" /> Visit provider</Button></div>
+                  <div className="pt-1"><Button variant="outline" size="sm" className="rounded-2xl w-full" onClick={() => { try { track("Visit Provider", { id: p.id, name: p.name }); } catch {} if (p.link && p.link !== "#") { window.open(p.link, "_blank", "noopener,noreferrer"); } }}><ExternalLink className="w-4 h-4 mr-1" /> Visit provider</Button></div>
                 </div>
               ))}
             </div>
