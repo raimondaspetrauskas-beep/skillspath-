@@ -238,7 +238,7 @@ export default function SkillsPath() {
               <div className="flex items-center gap-2 text-sm text-slate-600"><Globe className="w-4 h-4" /> International / Immigrant mode</div>
               <div className="flex items-center gap-2">
                 <Label htmlFor="intl" className="text-xs text-slate-600">Enable</Label>
-                <Switch id="intl" checked={intlMode} onCheckedChange={setIntlMode} />
+                <Switch id="intl" checked={intlMode} onCheckedChange={(c) => setIntlMode(!!c)} />
               </div>
             </div>
             {intlMode && (
