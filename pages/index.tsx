@@ -172,6 +172,21 @@ export default function SkillsPath() {
   };
   useEffect(() => { fetchData(); }, [region]);
 
+  // Debounced analytics for sliders
+  useEffect(() => {
+    const t = setTimeout(() => { try { track("Risk Adjust", { risk: risk[0] }); } catch {} }, 600);
+    return () => clearTimeout(t);
+  }, [risk]);
+  useEffect(() => {
+    const t = setTimeout(() => { try { track("Hours Adjust", { hours: hoursPerWeek[0] }); } catch {} }, 600);
+    return () => clearTimeout(t);
+  }, [hoursPerWeek]);
+  useEffect(() => {
+    const t = setTimeout(() => { try { track("Budget Adjust", { budget: monthlyBudget[0] }); } catch {} }, 600);
+    return () => clearTimeout(t);
+  }, [monthlyBudget]);
+
+
   // New: subscribe handler
   const subscribe = async () => {
     if (!digestEnabled || !digestEmail.includes("@") || subLoading) return;
@@ -204,11 +219,11 @@ export default function SkillsPath() {
     const next = [...chat, { role: "user" as const, text: msg.trim() }];
     const seeds = seedSuggestions[stage];
     const suggestion = seeds?.[Math.floor(Math.random() * seeds.length)] ?? "Let’s map your skills to live demand and create 2–3 path options.";
-    next.push({ role: "ai", text: suggestion }); setChat(next); setMsg("");
+    next.push({ role: "ai", text: suggestion }); setChat(next); try { track("Chat Send", { len: msg.trim().length, stage }); } catch {} setMsg("");
   };
 
   const chips = useMemo(() => ["Analytical","Hands-on","People-facing","Creative","Outdoors","Remote-friendly","Impact-driven"], []);
-  const togglePath = (id: string) => setSelectedPathIds((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
+  const togglePath = (id: string) => setSelectedPathIds((prev) => { const selected = prev.includes(id); const next = selected ? prev.filter((x) => x !== id) : [...prev, id]; try { track("Compare Path Toggle", { id, selected: !selected }); } catch {} return next; });
   const adjustedMonths = (baseMonths: number, baseWeeklyHours: number) => { const hrs = Math.max(4, hoursPerWeek[0] || 0); return Math.max(1, Math.ceil((baseMonths * baseWeeklyHours) / hrs)); };
   const startTask = (taskId: string) => setTaskModal({ open: true, taskId });
   const submitTask = () => { if (!taskModal.taskId) return; setCompletedTasks((prev)=> prev.includes(taskModal.taskId!)?prev:[...prev,taskModal.taskId!]); setEvidenceScore((s)=>Math.min(100,s+50)); setTaskModal({ open:false, taskId:null }); };
@@ -244,12 +259,12 @@ export default function SkillsPath() {
           <CardContent className="p-4 md:p-6">
             <div className="flex flex-wrap gap-2 md:gap-3">
               {STAGES.map((s) => (
-                <Button key={s.id} variant={stage === s.id ? "default" : "secondary"} className="rounded-2xl" onClick={() => setStage(s.id)}>
+                <Button key={s.id} variant={stage === s.id ? "default" : "secondary"} className="rounded-2xl" onClick={() => { setStage(s.id); try { track("Stage Change", { stage: s.id }); } catch {} }}>
                   <span className="mr-2">{s.icon}</span>{s.label}
                 </Button>
               ))}
               <div className="ml-auto flex gap-2 items-center">
-                <Select value={region} onValueChange={setRegion}>
+                <Select value={region} onValueChange={(v) => { setRegion(v); try { track("Region Change", { region: v }); } catch {} }}>
                   <SelectTrigger className="w-[160px] rounded-2xl"><SelectValue placeholder="Region" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="NL">Netherlands (NL)</SelectItem>
@@ -272,21 +287,21 @@ export default function SkillsPath() {
               <div className="flex items-center gap-2 text-sm text-slate-600"><Globe className="w-4 h-4" /> International / Immigrant mode</div>
               <div className="flex items-center gap-2">
                 <Label htmlFor="intl" className="text-xs text-slate-600">Enable</Label>
-                <Switch id="intl" checked={intlMode} onCheckedChange={(c) => setIntlMode(!!c)} />
+                <Switch id="intl" checked={intlMode} onCheckedChange={(c) => { const v = !!c; setIntlMode(v); try { track(v ? "Intl Enabled" : "Intl Disabled"); } catch {} }} />
               </div>
             </div>
             {intlMode && (
               <div className="grid md:grid-cols-3 gap-4">
                 <div className="space-y-2">
                   <Label className="text-xs text-slate-600">Origin</Label>
-                  <Select value={originCountry} onValueChange={setOriginCountry}>
+                  <Select value={originCountry} onValueChange={(v) => { setOriginCountry(v); try { track("Intl Origin Change", { origin: v }); } catch {} }}>
                     <SelectTrigger className="rounded-2xl"><SelectValue placeholder="Origin" /></SelectTrigger>
                     <SelectContent><SelectItem value="EU">EU/EEA</SelectItem><SelectItem value="Non‑EU">Non‑EU</SelectItem></SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
                   <Label className="text-xs text-slate-600">Work rights / visa</Label>
-                  <Select value={visaStatus} onValueChange={setVisaStatus}>
+                  <Select value={visaStatus} onValueChange={(v) => { setVisaStatus(v); try { track("Visa Change", { visa: v }); } catch {} }}>
                     <SelectTrigger className="rounded-2xl"><SelectValue placeholder="Visa" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="EU/EEA citizen">EU/EEA citizen</SelectItem>
@@ -298,15 +313,15 @@ export default function SkillsPath() {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-xs text-slate-600">Highest credential</Label>
-                  <Input placeholder="e.g., Bachelor of Engineering (India)" value={degreeTitle} onChange={(e) => setDegreeTitle(e.target.value)} className="rounded-2xl" />
+                  <Input placeholder="e.g., Bachelor of Engineering (India)" value={degreeTitle} onChange={(e) => setDegreeTitle(e.target.value)} onBlur={() => { if (degreeTitle.trim()) { try { track("Degree Entered", { degree: degreeTitle.trim() }); } catch {} } }} className="rounded-2xl" />
                 </div>
                 <div className="md:col-span-3 text-xs text-slate-600 bg-white/60 rounded-xl p-3">
                   <div className="mb-1 font-medium text-slate-700">Credential translation (indicative)</div>
                   <div>{degreeTitle.toLowerCase().includes("master") ? "Likely NLQF 7 (Master)." : degreeTitle.toLowerCase().includes("bachelor") ? "Likely NLQF 6 (Bachelor)." : "Enter your degree to see an indicative NLQF level (non-binding)."} Check official evaluation via Nuffic.</div>
                 </div>
                 <div className="md:col-span-3 flex flex-wrap items-center gap-2">
-                  <Button variant="outline" className="rounded-2xl"><ExternalLink className="w-4 h-4 mr-1" /> Nuffic credential evaluation</Button>
-                  <Button variant="outline" className="rounded-2xl"><ExternalLink className="w-4 h-4 mr-1" /> IND work-rights info</Button>
+                  <Button variant="outline" className="rounded-2xl" onClick={() => { try { track("External Link", { target: "Nuffic" }); } catch {} }}><ExternalLink className="w-4 h-4 mr-1" /> Nuffic credential evaluation</Button>
+                  <Button variant="outline" className="rounded-2xl" onClick={() => { try { track("External Link", { target: "IND" }); } catch {} }}><ExternalLink className="w-4 h-4 mr-1" /> IND work-rights info</Button>
                 </div>
               </div>
             )}
@@ -337,7 +352,7 @@ export default function SkillsPath() {
                 <div className="text-sm text-slate-600 mb-2">What energizes you?</div>
                 <div className="flex flex-wrap gap-2">
                   {["Analytical","Hands-on","People-facing","Creative","Outdoors","Remote-friendly","Impact-driven"].map((t) => (
-                    <Button key={t} variant="outline" size="sm" className="rounded-2xl">{t}</Button>
+                    <Button key={t} variant="outline" size="sm" className="rounded-2xl" onClick={() => { try { track("Energizer Click", { label: t }); } catch {} }}>{t}</Button>
                   ))}
                 </div>
               </CardContent>
@@ -362,12 +377,12 @@ export default function SkillsPath() {
             <Badge className="rounded-2xl">{apiStatus === 'ok' ? 'Fresh' : apiStatus === 'stale' ? 'Cached' : 'Offline fallback'}</Badge>
             <span className="text-slate-600">Last updated: {lastUpdated ? lastUpdated.toLocaleString() : '—'}</span>
             <div className="ml-auto flex items-center gap-2">
-              <Button size="sm" variant="outline" className="rounded-2xl" onClick={fetchData} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh data'}</Button>
+              <Button size="sm" variant="outline" className="rounded-2xl" onClick={() => { try { track("Refresh Data", { region, status: apiStatus }); } catch {} ; fetchData(); }} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh data'}</Button>
             </div>
           </CardContent>
         </Card>
 
-        <Tabs defaultValue="live" className="w-full">
+        <Tabs defaultValue="live" className="w-full" onValueChange={(v) => { try { track("Tab Change", { tab: v }); } catch {} }}>
           <TabsList className="rounded-2xl">
             <TabsTrigger value="live">Live hiring skills</TabsTrigger>
             <TabsTrigger value="trajectories">Past skill trajectories</TabsTrigger>
@@ -475,7 +490,7 @@ export default function SkillsPath() {
               <div className="flex items-center gap-2 text-sm text-slate-600"><Mail className="w-4 h-4" /> Weekly Emerging Roles digest</div>
               <div className="flex items-center gap-2">
                 <Label htmlFor="digest" className="text-xs text-slate-600">Enable</Label>
-                <Switch id="digest" checked={digestEnabled} onCheckedChange={(c) => setDigestEnabled(!!c)} />
+                <Switch id="digest" checked={digestEnabled} onCheckedChange={(c) => { const v = !!c; setDigestEnabled(v); try { track(v ? "Digest Enabled" : "Digest Disabled"); } catch {} }} />
               </div>
             </div>
             <div className="grid md:grid-cols-2 gap-3">
@@ -601,11 +616,11 @@ export default function SkillsPath() {
               <div className="flex items-center gap-2 text-sm text-slate-600"><School className="w-4 h-4" /> Vetted re‑education providers</div>
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-2">
-                  <Checkbox id="scholar" checked={filterScholarships} onCheckedChange={() => setFilterScholarships(!filterScholarships)} />
+                  <Checkbox id="scholar" checked={filterScholarships} onCheckedChange={() => { const v = !filterScholarships; setFilterScholarships(v); try { track(v ? "Filter Scholarships On" : "Filter Scholarships Off"); } catch {} }} />
                   <Label htmlFor="scholar" className="text-xs text-slate-600">Scholarships only</Label>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Checkbox id="subs" checked={filterSubsidy} onCheckedChange={() => setFilterSubsidy(!filterSubsidy)} />
+                  <Checkbox id="subs" checked={filterSubsidy} onCheckedChange={() => { const v = !filterSubsidy; setFilterSubsidy(v); try { track(v ? "Filter Subsidy On" : "Filter Subsidy Off"); } catch {} }} />
                   <Label htmlFor="subs" className="text-xs text-slate-600">Public subsidy/UWV only</Label>
                 </div>
               </div>
