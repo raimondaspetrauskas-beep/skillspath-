@@ -1,0 +1,3 @@
+{
+  "buildCommand": "npm i @vercel/kv && npm run build"
+}
