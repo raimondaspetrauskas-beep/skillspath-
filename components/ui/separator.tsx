@@ -1,1 +1,5 @@
-export function Separator() { return <hr className="my-2 border-slate-200" /> }
+import * as React from "react";
+
+export function Separator({ className = "" }: { className?: string }) {
+  return <hr className={`border-slate-200 ${className}`} />;
+}

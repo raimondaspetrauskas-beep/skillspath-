@@ -1,10 +1,6 @@
 import * as React from "react";
-function cx(...cls: (string | undefined | false)[]) { return cls.filter(Boolean).join(" "); }
-type Variant = "default" | "secondary";
-export function Badge({ className, variant="default", ...props }: React.HTMLAttributes<HTMLSpanElement> & { variant?: Variant }) {
-  const variants: Record<Variant, string> = {
-    default: "border-slate-200 bg-white text-slate-900",
-    secondary: "border-transparent bg-slate-100 text-slate-900",
-  };
-  return <span className={cx("inline-flex items-center rounded-md border px-2 py-1 text-xs", variants[variant], className)} {...props} />;
+
+export function Badge({ children, className = "", variant }: { children: React.ReactNode; className?: string; variant?: "secondary" | "default" }) {
+  const v = variant === "secondary" ? "bg-slate-100 text-slate-900 border" : "bg-slate-900 text-white";
+  return <span className={`inline-flex items-center px-2.5 py-1 text-xs rounded-md ${v} ${className}`}>{children}</span>;
 }

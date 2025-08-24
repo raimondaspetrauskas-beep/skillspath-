@@ -1,4 +1,17 @@
 import * as React from "react";
-function cx(...cls: (string | undefined | false)[]) { return cls.filter(Boolean).join(" "); }
-export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) { return <div className={cx("rounded-2xl border bg-white", className)} {...props} />; }
-export function CardContent({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) { return <div className={cx("p-6", className)} {...props} />; }
+
+export function Card({ className = "", children }: { className?: string; children: React.ReactNode }) {
+  return <div className={`rounded-xl border bg-white ${className}`}>{children}</div>;
+}
+export function CardHeader({ className = "", children }: { className?: string; children: React.ReactNode }) {
+  return <div className={`p-4 border-b ${className}`}>{children}</div>;
+}
+export function CardContent({ className = "", children }: { className?: string; children: React.ReactNode }) {
+  return <div className={className}>{children}</div>;
+}
+export function CardTitle({ className = "", children }: { className?: string; children: React.ReactNode }) {
+  return <h3 className={`text-lg font-semibold ${className}`}>{children}</h3>;
+}
+export function CardDescription({ className = "", children }: { className?: string; children: React.ReactNode }) {
+  return <p className={`text-sm text-slate-600 ${className}`}>{children}</p>;
+}
